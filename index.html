@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التنظيم في الطوارئ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f8f5f0;--bg2:#ede9e2;--s1:#ffffff;--s2:#f4f0ea;--s3:#e0d8cc;
+  --teal:#075e54;--teal2:#053d36;--teal-l:rgba(7,94,84,.09);--teal-m:rgba(7,94,84,.22);
+  --pink:#7b1040;--pink2:#5a0c2e;--pink-l:rgba(123,16,64,.09);--pink-m:rgba(123,16,64,.22);
+  --blue:#1a2566;--blue2:#111848;--blue-l:rgba(26,37,102,.09);--blue-m:rgba(26,37,102,.22);
+  --gold:#7a5c00;--gold2:#5a4200;--gold-l:rgba(122,92,0,.09);--gold-m:rgba(122,92,0,.2);
+  --ink:#1a1610;--ink2:#46403a;--ink3:#9a9288;--r:14px;--rL:22px;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;direction:rtl;overflow-x:hidden}
+.screen{display:none;flex-direction:column;padding:20px 16px 72px;min-height:100vh;position:relative}
+.screen.active{display:flex}
+html::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 65% 38% at 2% 4%,rgba(7,94,84,.1) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 32% at 98% 96%,rgba(123,16,64,.09) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 35% at 85% 8%,rgba(26,37,102,.08) 0%,transparent 50%),
+    radial-gradient(ellipse 40% 40% at 15% 90%,rgba(122,92,0,.08) 0%,transparent 50%),
+    radial-gradient(ellipse 70% 60% at 50% 50%,rgba(248,245,240,.55) 0%,transparent 70%);}
+.screen>*{position:relative;z-index:1}
+h1{font-family:'Cairo',sans-serif;font-size:3rem;font-weight:900;line-height:1;color:var(--ink)}
+h2{font-family:'Cairo',sans-serif;font-size:1.9rem;font-weight:700;line-height:1.1;color:var(--ink)}
+h3{font-size:1.15rem;font-weight:700;color:var(--ink)}
+p{font-size:1.05rem;line-height:1.7;color:var(--ink2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:50px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;transition:transform .12s,box-shadow .18s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 4px 18px rgba(7,94,84,.3)}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:0 4px 18px rgba(123,16,64,.28)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 18px rgba(26,37,102,.28)}
+.btn-gold{background:var(--gold);color:#fff;box-shadow:0 4px 16px rgba(122,92,0,.28)}
+.btn-ghost{background:var(--s1);color:var(--ink2);border:1.5px solid var(--s3)}
+.btn-sm{padding:10px 20px;font-size:.92rem;width:auto}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.card{background:var(--s1);border-radius:var(--rL);padding:18px;border:1px solid var(--s3);box-shadow:0 2px 16px rgba(26,22,16,.07)}
+.back{display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--ink3);font-family:'Cairo',sans-serif;font-size:.95rem;cursor:pointer;margin-bottom:18px;padding:4px 0}
+.sec{font-size:.72rem;font-weight:700;color:var(--ink3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.badge{display:inline-flex;padding:4px 14px;border-radius:50px;font-size:.72rem;font-weight:700;letter-spacing:.1em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade{animation:fadeUp .3s ease}
+.mode-btn{background:var(--s1);border-radius:var(--rL);padding:20px;cursor:pointer;display:flex;align-items:center;gap:16px;text-align:right;transition:box-shadow .18s,transform .12s;width:100%;box-shadow:0 2px 12px rgba(26,22,16,.07);border:1.5px solid var(--s3)}
+.mode-btn:active{transform:scale(.98)}
+.mode-btn:hover{box-shadow:0 6px 20px rgba(26,22,16,.12)}
+.mode-btn.m1{border-right:5px solid var(--teal)}
+.mode-btn.m2{border-right:5px solid var(--pink)}
+.mode-btn.m3{border-right:5px solid var(--blue)}
+.mode-btn.m4{border-right:5px solid var(--gold)}
+.mode-ico{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.m1 .mode-ico{background:var(--teal-l)}.m2 .mode-ico{background:var(--pink-l)}.m3 .mode-ico{background:var(--blue-l)}.m4 .mode-ico{background:var(--gold-l)}
+.mode-btn h3{font-size:1.02rem;margin-bottom:3px}.mode-btn p{font-size:.86rem;color:var(--ink3);line-height:1.4}
+.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.state-card{background:var(--s1);border:2px solid var(--s3);border-radius:var(--rL);padding:16px 12px;cursor:pointer;text-align:center;transition:all .18s;box-shadow:0 1px 8px rgba(26,22,16,.05)}
+.state-card:active{transform:scale(.97)}
+.state-card .s-icon{font-size:1.8rem;margin-bottom:8px;line-height:1}
+.state-card .s-name{font-size:.9rem;font-weight:700;line-height:1.3;color:var(--ink)}
+.state-card .s-desc{font-size:.75rem;color:var(--ink3);margin-top:3px;line-height:1.3}
+.tool-step{background:var(--s1);border:1px solid var(--s3);border-radius:var(--rL);padding:22px;margin-bottom:14px;animation:fadeUp .3s ease;box-shadow:0 2px 14px rgba(26,22,16,.07)}
+.tool-progress{display:flex;gap:5px;margin-bottom:20px}
+.tp-dot{flex:1;height:5px;border-radius:3px;background:var(--s3);transition:background .3s}
+.tp-dot.done{background:var(--teal)}.tp-dot.cur{background:var(--gold)}
+.breath-scene{display:flex;flex-direction:column;align-items:center;padding:20px 0 12px}
+.breath-wrap{position:relative;width:160px;height:160px}
+.breath-wrap svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.b-track{fill:none;stroke:var(--s3);stroke-width:8}
+.b-arc{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:408}
+.b-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(7,94,84,.25);background:radial-gradient(circle,rgba(7,94,84,.15) 0%,transparent 100%);width:72px;height:72px;display:flex;align-items:center;justify-content:center;transition:width .1s linear,height .1s linear}
+.b-phase{font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;color:var(--teal);text-align:center;pointer-events:none}
+.b-info{text-align:center;margin-top:12px}
+.b-rounds{font-size:1rem;font-weight:700;color:var(--teal);margin-bottom:4px}
+.b-msg{font-size:.82rem;color:var(--ink3)}
+.b-startbtn{margin-top:16px;padding:12px 36px;border-radius:50px;border:none;cursor:pointer;background:var(--teal);color:#fff;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;box-shadow:0 4px 16px rgba(7,94,84,.3);transition:transform .12s}
+.b-startbtn:active{transform:scale(.97)}
+.b-startbtn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.feel-grid{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.feel-btn{padding:8px 14px;border-radius:50px;border:1.5px solid var(--s3);background:var(--s1);font-family:'Cairo',sans-serif;font-size:.9rem;cursor:pointer;color:var(--ink2);transition:all .15s}
+.feel-btn.sel{font-weight:700;border-width:2px;background:var(--pink-l);border-color:var(--pink);color:var(--pink)}
+.action-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--s2);border:1.5px solid var(--s3);border-radius:var(--r);cursor:pointer;transition:all .18s;margin-bottom:8px}
+.action-item.done{border-color:var(--teal);background:var(--teal-l)}
+.action-item .a-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--s3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:.8rem}
+.action-item.done .a-check{background:var(--teal);border-color:var(--teal);color:#fff}
+.write-area{width:100%;min-height:120px;background:var(--s2);border:1.5px solid var(--s3);border-radius:var(--r);padding:14px;font-family:'Cairo',sans-serif;font-size:1rem;color:var(--ink);resize:vertical;transition:border-color .2s;line-height:1.7}
+.write-area:focus{outline:none;border-color:var(--teal)}
+.write-area::placeholder{color:var(--ink3)}
+.zone-btn{padding:10px 16px;border-radius:50px;border:1.5px solid var(--s3);background:var(--s1);font-family:'Cairo',sans-serif;font-size:.9rem;cursor:pointer;color:var(--ink2);transition:all .2s;margin:4px}
+.zone-btn.done{background:var(--gold-l);border-color:var(--gold);color:var(--gold2);font-weight:700}
+.reframe-box{background:var(--s1);border:1px solid var(--s3);border-radius:var(--rL);padding:20px;text-align:center;animation:fadeUp .25s ease}
+.reframe-orig{font-size:.88rem;color:var(--ink3);text-decoration:line-through;margin-bottom:10px}
+.reframe-new{font-size:1.05rem;color:var(--teal);font-weight:700;line-height:1.65;border-right:4px solid var(--teal);padding-right:12px;text-align:right}
+.rnav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.rnav-btn{padding:8px 20px;border-radius:50px;border:1.5px solid var(--s3);background:var(--s2);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;color:var(--ink2);transition:all .15s}
+.scen-card{background:var(--s1);border-radius:var(--rL);border:1.5px solid var(--s3);overflow:hidden;margin-bottom:12px;box-shadow:0 2px 10px rgba(26,22,16,.06)}
+.scen-head{padding:16px 18px;cursor:pointer;display:flex;align-items:center;gap:12px}
+.scen-ico{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.scen-head h3{font-size:1rem;flex:1;text-align:right}
+.scen-arr{color:var(--ink3);font-size:1.1rem;transition:transform .22s;flex-shrink:0}
+.scen-card.open .scen-arr{transform:rotate(-90deg)}
+.scen-body{display:none;padding:0 18px 18px;border-top:1px solid var(--s3)}
+.scen-card.open .scen-body{display:block;padding-top:16px}
+.script-say{border-right:3px solid var(--teal);padding-right:10px;margin:6px 0;font-size:.95rem;color:var(--ink);line-height:1.6}
+.script-avoid{border-right:3px solid var(--pink);padding-right:10px;margin:6px 0;font-size:.9rem;color:var(--pink);line-height:1.6}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:50px;border:1.5px solid var(--s3);background:var(--s2);font-family:'Cairo',sans-serif;font-size:.8rem;font-weight:700;color:var(--ink3);cursor:pointer;margin-top:8px;transition:all .15s}
+.copy-btn.ok{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.dim-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:16px}
+.dim-tabs::-webkit-scrollbar{display:none}
+.dtab{padding:8px 16px;border-radius:50px;border:1.5px solid var(--s3);background:transparent;font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--ink2);transition:all .15s;flex-shrink:0}
+.tool-tile{background:var(--s1);border:1px solid var(--s3);border-radius:var(--rL);padding:16px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s}
+.tool-tile.open{box-shadow:0 4px 20px rgba(26,22,16,.1)}
+.tt-head{display:flex;align-items:center;gap:12px}
+.tt-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.tt-info h3{font-size:.97rem;font-weight:700}.tt-info p{font-size:.8rem;color:var(--ink3);margin-top:2px}
+.tt-arr{margin-right:auto;color:var(--ink3);font-size:1rem;transition:transform .2s}
+.tool-tile.open .tt-arr{transform:rotate(-90deg)}
+.tt-body{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--s3)}
+.tool-tile.open .tt-body{display:block}
+.tip-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--s2);font-size:.97rem;line-height:1.6;color:var(--ink2)}
+.tip-row:last-child{border-bottom:none}
+.tip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:10px}
+.sos-ring{position:relative;width:160px;height:160px;margin:0 auto}
+.sos-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sos-track{fill:none;stroke:var(--s3);stroke-width:10}
+.sos-arc{fill:none;stroke:var(--gold);stroke-width:10;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.sos-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.sos-time{font-family:'Cairo',sans-serif;font-size:2.2rem;font-weight:900;color:var(--gold);line-height:1}
+.sos-phase{font-size:.82rem;color:var(--ink3);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- الرئيسية -->
+<div id="home" class="screen active">
+  <div class="badge" style="background:var(--teal-l);color:var(--teal);margin-bottom:10px">التنظيم في الطوارئ</div>
+  <h1 style="margin-bottom:4px">التنظيم معاً<span style="color:var(--teal)">.</span></h1>
+  <p style="font-size:.97rem;margin-bottom:14px">التنظيم ليس "الهدوء" — بل العودة لنفسك وللعلاقة.</p>
+  <div style="background:linear-gradient(135deg,var(--teal-l),var(--blue-l));border:1px solid var(--teal-m);border-radius:var(--rL);padding:14px;margin-bottom:22px">
+    <div class="sec" style="margin-bottom:8px">5 أبعاد</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <span style="font-size:.88rem;color:var(--pink);font-weight:700">&#9679; عاطفي</span>
+      <span style="font-size:.88rem;color:var(--teal);font-weight:700">&#9679; جسدي</span>
+      <span style="font-size:.88rem;color:var(--blue);font-weight:700">&#9679; معرفي</span>
+      <span style="font-size:.88rem;color:var(--gold);font-weight:700">&#9679; سلوكي</span>
+      <span style="font-size:.88rem;color:var(--ink2);font-weight:700">&#9679; بيئي</span>
+    </div>
+  </div>
+  <div class="sec">اختر/ي مساراً</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+    <button class="mode-btn m1" onclick="go('self')"><div class="mode-ico">&#129504;</div><div><h3>التنظيم الذاتي</h3><p>يحدد وضعك ويقودك للأداة المناسبة</p></div></button>
+    <button class="mode-btn m2" onclick="go('couple')"><div class="mode-ico">&#129309;</div><div><h3>التنظيم الزوجي</h3><p>سيناريوهات ونصوص وتمارين للاثنين</p></div></button>
+    <button class="mode-btn m3" onclick="go('arsenal')"><div class="mode-ico">&#128736;</div><div><h3>ترسانة الأدوات</h3><p>كل الأدوات وفق 5 أبعاد للتنظيم</p></div></button>
+  </div>
+  <button class="btn btn-blue" onclick="go('sos')">&#9888; بروتوكول SOS — دقيقتان للاستقرار الفوري</button>
+</div>
+
+<!-- التنظيم الذاتي -->
+<div id="self" class="screen">
+  <button class="back" onclick="go('home')">رجوع &#8594;</button>
+  <div class="sec">التنظيم الذاتي</div>
+  <h2 style="margin-bottom:6px">ماذا يحدث لي الآن؟</h2>
+  <p style="margin-bottom:14px;font-size:.95rem">اختر/ي الوضع الأكثر دقة في وصفك.</p>
+  <div class="state-grid" id="state-grid"></div>
+  <div id="self-tool"></div>
+</div>
+
+<!-- التنظيم الزوجي -->
+<div id="couple" class="screen">
+  <button class="back" onclick="go('home')">رجوع &#8594;</button>
+  <div class="sec">التنظيم الزوجي</div>
+  <h2 style="margin-bottom:6px">ماذا يحدث بيننا؟</h2>
+  <p style="margin-bottom:18px;font-size:.95rem">اختر/ي سيناريو — نص، ماذا تقول وماذا تتجنب، وتمرين معاً.</p>
+  <div id="couple-list"></div>
+</div>
+
+<!-- ترسانة الأدوات -->
+<div id="arsenal" class="screen">
+  <button class="back" onclick="go('home')">رجوع &#8594;</button>
+  <div class="sec">ترسانة الأدوات</div>
+  <h2 style="margin-bottom:16px">5 أبعاد للتنظيم</h2>
+  <div class="dim-tabs" id="dim-tabs"></div>
+  <div id="arsenal-content"></div>
+</div>
+
+<!-- SOS -->
+<div id="sos" class="screen">
+  <button class="back" onclick="go('home');stopSOS()">رجوع &#8594;</button>
+  <div class="sec">بروتوكول SOS</div>
+  <h2 style="margin-bottom:6px">دقيقتان للاستقرار الفوري</h2>
+  <p style="margin-bottom:20px;font-size:.95rem">4 خطوات × 30 ثانية. تدرّب/ي قبل الحاجة.</p>
+  <div id="sos-body"></div>
+</div>
+
+<script>
+var STATES=[
+  {id:'fire',icon:'&#128293;',name:'فيضان عاطفي',desc:'عصبي/ة، مضغوط/ة',color:'var(--pink)',colorRgb:'138,32,80',
+   tools:[
+    {title:'أوقف/ي الموجة — تنفس',type:'breath',rounds:3,
+     desc:'قبل كل شيء — 3 أنفاس. شهيق 4 ثوانٍ، زفير 6. الزفير الطويل يفعّل جهاز الهدوء.'},
+    {title:'أعطِ/أعطي الشعور اسماً',type:'feeling',
+     desc:'حين نعطي الشعور اسماً يفقد 40% من قوته. ماذا تشعر/ين الآن؟',
+     feelings:['غضب','حزن','خوف','إحباط','وحدة','ذنب','خجل','قلق','إجهاد','خسارة','إرباك','يأس','ألم','ارتباك','فيضان']},
+    {title:'فعل صغير واحد',type:'actions',
+     desc:'الشعور الذي تعرّف عليه يحتاج متنفساً صغيراً. اختر/ي فعلاً واحداً وافعل/ي.',
+     items:['شرب كوب ماء ببطء','يد على القلب — 30 ثانية','كتابة جملة عما ثقل','المشي لغرفة أخرى — دقيقة']}
+  ]},
+  {id:'ice',icon:'&#129398;',name:'انفصال / تجمّد',desc:'فراغ، لا أشعر/ين',color:'var(--teal)',colorRgb:'14,96,96',
+   tools:[
+    {title:'فعّل/ي الجسم',type:'activate',
+     desc:'التجمّد حالة عصبية. الجسم يحتاج إشارة بأن شيئاً تغيّر.',
+     steps:['قم/ي وقف/ي','حرّك/ي الكتفين 10 ثوانٍ','انتقل/ي لغرفة أخرى','اشرب/ي ماء بارداً']},
+    {title:'تأريض 3-2-1 حسي',type:'grounding',
+     desc:'المسح الحسي يعيد الحضور. الجسم والعقل يتوحدان من جديد.',
+     zones:['3 أشياء أراها','2 أشياء أسمعها','1 شيء أشعر به جسدياً']},
+    {title:'مهمة صغيرة واحدة',type:'task',
+     desc:'العودة للعمل تبدأ بمهمة صغيرة يمكن إنهاؤها. اكتب/ي ما ثم افعل/ي.',
+     placeholder:'ما أصغر شيء يمكنني فعله الآن...'}
+  ]},
+  {id:'spin',icon:'&#127744;',name:'أفكار متسارعة',desc:'رأس مشغول، قلق',color:'var(--blue)',colorRgb:'26,42,106',
+   tools:[
+    {title:'تفريغ للورقة',type:'dump',
+     desc:'العقل لا يتوقف لأنه يحاول ألا ينسى. أعطه/ي إذناً بالتحرر — 3 دقائق.',
+     placeholder:'اكتب/ي كل شيء — بدون تصفية أو تصحيح. 3 دقائق متواصلة...'},
+    {title:'إعادة الصياغة',type:'reframe',
+     desc:'الفكرة الكارثية يمكن إعادة صياغتها. ليس "كل شيء جيد" — بل "ما هو أكثر واقعية".'},
+    {title:'العد للخلف',type:'count',
+     desc:'العد للخلف يوقف الأفكار المتسارعة — العقل لا يستطيع القلق والعد في آنٍ واحد.',
+     instruction:'اعدد/ي من 20 للخلف، ببطء، مع نَفَس بين كل رقم.'}
+  ]},
+  {id:'body',icon:'&#9889;',name:'جسم متوتر',desc:'ضغط جسدي، تأهب',color:'var(--gold)',colorRgb:'122,101,0',
+   tools:[
+    {title:'مسح الجسم',type:'scan',
+     desc:'اضغط/ي على كل منطقة في الجسم حين "تنتبه/ين" وتُطلق/ين. لا تتخطّ/ي — اللاوعي يمسك هناك.',
+     zones:['الرأس والجبهة','الفك','الرقبة والكتفان','الصدر','البطن','اليدان','القدمان']},
+    {title:'شدّ وإطلاق',type:'clench',
+     desc:'الشدّ المتعمد ثم الإطلاق يرسل للعقل إشارة أن الجسم تحت السيطرة. كرر/ي 3 مرات.',
+     steps:['شدّي راحتي اليدين بقوة — 5 ثوانٍ. أطلق/ي.','ارفع/ي الكتفين للأذنين — 5 ثوانٍ. أطلق/ي.','اشدد/ي كل الجسم — 5 ثوانٍ. أطلق/ي تماماً.']},
+    {title:'دفء وملامسة',type:'actions',
+     desc:'الدفء والملامسة الذاتية تقلل الكورتيزول. بيولوجيا، لا دلال.',
+     items:['يد على القلب — 30 ثانية','شرب شيء ساخن','عناق ذاتي — 20 ثانية','بطانية دافئة على الكتفين']}
+  ]},
+  {id:'empty',icon:'&#128566;',name:'فراغ / احتراق',desc:'لا طاقة، لامبالاة',color:'var(--blue)',colorRgb:'26,42,106',
+   tools:[
+    {title:'اعتراف بلا حكم',type:'accept',
+     desc:'الاحتراق استجابة إنسانية لعبء مستحيل. ليس ضعفاً — واقع.',
+     instruction:'قل/ي بصوت: "أنا محترق/ة. هذا منطقي تماماً. لست فاشلاً/ة."'},
+    {title:'ما الذي يمسكني',type:'anchor',
+     desc:'حتى في الاحتراق هناك شيء يمسك. اكتب/ي — حتى لو بدا صغيراً.',
+     placeholder:'شيء واحد أعطاني إحساساً بـ"هذا يستحق" هذا الأسبوع — حتى لو صغير...'},
+    {title:'خفّف/ي العبء',type:'actions',
+     desc:'الاحتراق يستجيب للتغيير الهيكلي — لا لمزيد من الجهد.',
+     items:['ألغِ/ألغي شيئاً واحداً من اليوم','اطلب/ي مساعدة — بشكل محدد لشخص محدد','حدّد/ي "ساعة بلا مسؤولية"','قل/ي "لا" لشيء واحد اليوم']}
+  ]}
+];
+
+var REFRAMES=[
+  {orig:'"كل شيء ينهار"',neu:'"هناك أشياء صعبة جداً الآن. ليس كل شيء — لكن يكفي. هذا مفهوم."'},
+  {orig:'"لا أستطيع"',neu:'"الآن يصعب علي. الصعوبة لا تعني عدم القدرة — تعني أنني أحتاج مساعدة."'},
+  {orig:'"هذا لن ينتهي أبداً"',neu:'"أصعب الفترات في حياتي انتهت. هذه ستنتهي أيضاً."'},
+  {orig:'"أنا والد/ة سيء/ة"',neu:'"أنا والد/ة يتعامل مع عبء مستحيل. هذا مختلف تماماً."'},
+  {orig:'"الجميع يتعامل إلا أنا"',neu:'"الناس لا يُظهرون صعوباتهم. الجميع يتعامل."'},
+  {orig:'"إذا انهرت — كل شيء سيسقط"',neu:'"الانهيار للحظة لا يعني السقوط. يعني أنني إنسان."'}
+];
+
+var SCENARIOS=[
+  {icon:'&#128167;',color:'var(--pink)',bg:'var(--pink-l)',title:'أحدنا ينهار',desc:'حين يكون الشريك/ة في فيضان',
+   say:['"أرى أن الأمر صعب عليك. أنا هنا."','"ماذا تحتاج/ين مني — أن أسمع، أعانق، أو أعطيك مساحة؟"','"لست وحدك/ي في هذا."'],
+   avoid:['"اهدأ/ي، ليس الأمر بهذه الضخامة"','"الجميع يتعانى، لا أنت/ِ فقط"','"الآن ليس الوقت المناسب"'],
+   exercise:{title:'تمرين: تواصل دقيقتان',steps:['اجلسوا جانباً — لا مواجهة','ضعوا يداً على الكتف — بلا كلام','أحدكما يتنفس ببطء — الآخر يتابع','بعد دقيقتين: "ماذا تحتاج/ين؟"']}},
+  {icon:'&#128165;',color:'var(--gold)',bg:'var(--gold-l)',title:'كلانا متوتران',desc:'حين الجميع في تأهب ولا أحد يمسك',
+   say:['"كلانا صعب الآن. هيا نعترف بذلك."','"ليس لدي القدرة على الدعم الآن — لكنني هنا."','"ماذا لو أخذ كل منا 20 دقيقة ثم نتواصل؟"'],
+   avoid:['التنافس على من هو أكثر إجهاداً','"أنت/ِ لا تري/ين كم يصعب علي أيضاً"','اتخاذ قرارات كبيرة الآن'],
+   exercise:{title:'تمرين: تقسيم 20 دقيقة',steps:['قرروا: من يأخذ 20 دقيقة أولاً','هو/هي يخرج/تخرج، يرتاح/ترتاح، لا مسؤولية','الآخر يمسك كل شيء — 20 دقيقة','يتبادلان. لا انتقاد. لا حساب وقت.']}},
+  {icon:'&#128293;',color:'var(--pink)',bg:'var(--pink-l)',title:'بعد خلاف / توتر',desc:'كيف نعيد الاتصال',
+   say:['"توقفت. أريد العودة."','"قلت أشياء لم أقصدها. أنا آسف/ة."','"حين تصبح/ين مستعداً/ة — يمكننا التحدث. ليس بسرعة."'],
+   avoid:['"أنت/ِ دائماً هكذا تحت الضغط"','الشرح والتبرير أثناء العودة','المطالبة بمصالحة فورية'],
+   exercise:{title:'دقيقتان من التواصل بلا كلام',steps:['اجلسوا متقابلين','عيون مفتوحة — بلا كلام','تنفسوا معاً 4 أنفاس','أحدكما يقول: "أنا أراك"']}},
+  {icon:'&#128222;',color:'var(--teal)',bg:'var(--teal-l)',title:'الشريك/ة في الخدمة العسكرية',desc:'التنظيم عن بُعد',
+   say:['"مكالمة "كيف الأمور" قصيرة يومياً — بلا حل مشاكل"','"سعيد/ة بسماع صوتك. يكفي هذا."','"صباح الجمعة — أنا لك/ِ."'],
+   avoid:['تفريغ كل العبء في مكالمة واحدة','طلب قرارات كبيرة عن بُعد','"كل شيء بخير" حين لا يكون'],
+   exercise:{title:'مكالمة منظمة: 10 دقائق',steps:['5 دقائق: كل منكما يشارك لحظة واحدة من يومه','3 دقائق: "ما الذي أريدك/ِ أن تعرف/ي؟"','2 دقيقة: "شيء واحد أقدّره/ه فيك/ِ الآن"']}}
+];
+
+var DIMS=[
+  {id:'emotional',label:'&#128156; عاطفي',color:'var(--pink)',bg:'var(--pink-l)',tools:[
+    {icon:'&#128155;',name:'عجلة المشاعر',sub:'إعطاء اسم دقيق',desc:'بحث الدماغ يُظهر أن تسمية المشاعر بدقة تقلل قوتها 40%. ليس "حزين" — بل "خائب الأمل وخائف في آن."',tips:['اختر/ي كلمة تدقّق — لا الأقرب فقط','مسموح للمشاعر المتناقضة أن تتعايش','تسمية الشعور أمام الأطفال — نمذجة حيوية']},
+    {icon:'&#128172;',name:'الشرعية الذاتية',sub:'قول "هذا مقبول"',desc:'الدماغ في الطوارئ ينتج مشاعر غير مريحة. الشرعية لا تعني الموافقة — بل الفهم.',tips:['قل/ي: "هذا منطقي أن أشعر... في هذه الظروف"','لا تعتذر/ي عن مشاعرك أمام الأطفال','الشرعية قبل الحل — دائماً']},
+    {icon:'&#128148;',name:'الخلاف العاطفي في الطوارئ',sub:'ليس عما يبدو',desc:'الخلافات في الطوارئ غالباً عن خوف، إجهاد، شعور بعدم السيطرة — لا عن "من على حق".',tips:['اسأل/ي: ما الشعور وراء الادعاء؟','خلاف في الطوارئ = شخصان خائفان','توقف 20 دقيقة يساعد أكثر من محاولة الحل']}
+  ]},
+  {id:'physical',label:'&#129464; جسدي',color:'var(--teal)',bg:'var(--teal-l)',tools:[
+    {icon:'&#129754;',name:'تنفس التنظيم',sub:'شهيق 4 — زفير 6',desc:'الزفير الطويل يفعّل العصب المبهم — جهاز الهدوء الجسدي.',tips:['يمكن فعله مع الأطفال','بعد الإنذار — 3 أنفاس قبل أي شيء','تنفّس/ي عبر الأنف — ينهي التوتر أسرع']},
+    {icon:'&#128564;',name:'التنظيم عبر اللمس',sub:'العصب المبهم',desc:'الضغط اللطيف على أماكن معينة في الجسم يحرر الأوكسيتوسين ويقلل الكورتيزول.',tips:['يد على القلب — 30 ثانية','قبضة وإطلاق — 3 مرات','ضغط لطيف خلف الأذن — نقطة المبهم','عناق ذاتي — 20 ثانية على الأقل']},
+    {icon:'&#127939;',name:'حركة منظِّمة',sub:'لإخراج الأدرينالين',desc:'الأدرينالين المتراكم من الإنذارات يحتاج متنفساً جسدياً. 3 دقائق حركة تساعد أكثر من 30 دقيقة تفكير.',tips:['هز/ي اليدين 30 ثانية','مشي سريع — 3 جولات','قفزات صغيرة في المكان','ركض في المكان 30 ثانية']}
+  ]},
+  {id:'cognitive',label:'&#129504; معرفي',color:'var(--blue)',bg:'var(--blue-l)',tools:[
+    {icon:'&#128203;',name:'تفريغ للورقة',sub:'لتحرير العقل',desc:'العقل لا يتوقف عن القلق لأنه يحاول ألا ينسى. حين نكتب — نأذن له بالتحرر.',tips:['3 دقائق — لا أكثر','لا تصفية، لا تصحيح','أغلق/ي الورقة بعدها — جسدياً','افعل/ي في الليل قبل النوم']},
+    {icon:'&#127770;',name:'إعادة الصياغة',sub:'ما هو أكثر واقعية',desc:'الفكرة الكارثية تحتاج إعادة صياغة — لا إقصاء.',tips:['"ما الذي أعرفه بيقين؟"','"ما الذي قد يكون حقيقياً أيضاً؟"','الفكرة المتوازنة لا تجب أن تكون إيجابية — فقط دقيقة']},
+    {icon:'&#128218;',name:'فصل السيطرة',sub:'ما بيدي، ما ليس بيدي',desc:'العقل في الطوارئ يجعل "كل شيء" تهديداً واحداً. فصل السيطرة يعيد إحساس الفاعلية.',tips:['اكتب/ي: ما الذي ليس بيدي بالكامل؟','اكتب/ي: ما الذي بيدي — حتى لو صغير؟','ركّز/ي الطاقة في عمود "ما بيدي" فقط']}
+  ]},
+  {id:'behavioral',label:'&#128296; سلوكي',color:'var(--gold)',bg:'var(--gold-l)',tools:[
+    {icon:'&#9989;',name:'ميكرو-فعل',sub:'شيء صغير واحد',desc:'الاحتراق لا يُحل بـ"قوة الإرادة" — يُحل بفعل صغير واحد يخلق حركة.',tips:['اختر/ي فعلاً خلال 5 دقائق','ضع/ي ✓ حين ينتهي','كرر/ي نفس الفعل إذا صعب اختيار جديد']},
+    {icon:'&#128337;',name:'روتينات مثبّتة',sub:'مراسٍ في اليومي',desc:'الروتينات في الطوارئ ليست للإنتاجية — بل لمنح العقل إحساساً بالسيطرة.',tips:['إفطار معاً — حتى 10 دقائق','وقت نوم ثابت — حتى في الفوضى','فعل واحد تفعله/ين يومياً يقوّيك/ِ']},
+    {icon:'&#128683;',name:'حدود واقية',sub:'قول "لا" يشفي',desc:'في الطوارئ، "نعم" لكل طلب يُنهك. الحد الواقي هو إدارة الموارد.',tips:['"لا" جملة تامة','لا تحتاج/ين تفسير كل رفض','الحد يعيد القدرة على العطاء حين يهم']}
+  ]},
+  {id:'environmental',label:'&#127968; بيئي',color:'var(--teal)',bg:'var(--teal-l)',tools:[
+    {icon:'&#127774;',name:'التنظيم عبر الضوء',sub:'الضوء كمنظِّم',desc:'الضوء المباشر يزيد اليقظة، الضوء الدافئ الخافت يهدئ.',tips:['إضاءة خافتة 30 دقيقة قبل النوم','ضوء نهاري فوري في الصباح — يساعد الإيقاع','إضاءة LED البيضاء = صعوبة في التهدئة']},
+    {icon:'&#127925;',name:'التنظيم الصوتي',sub:'الضوضاء عامل',desc:'الضوضاء غير المدروسة قد تفعّل الجهاز العصبي. يمكن التحكم في ذلك.',tips:['موسيقى بطيئة وهادئة تهدئ في دقائق','ضوضاء بيضاء للنوم — تساعد في وقت الإنذارات','صمت تام + قلق — ليسا دائماً صديقين']},
+    {icon:'&#129752;',name:'مساحة منظِّمة',sub:'تصميم ركن هدوء',desc:'البيئة الجسدية التي تشير للأمان — بطانية مألوفة، رائحة جيدة، ركن ثابت.',tips:['جهّز/ي ركن تنظيم: بطانية، وسادة، ماء','رائحة مألوفة ولطيفة = مرساة عصبية سريعة','ركن ثابت لتمارين التنظيم — هناك وفقط']}
+  ]}
+];
+
+var SOS_PHASES=[
+  {name:'توقف/ي',icon:'&#9995;',dur:30,text:'فقط توقف/ي. ضع/ي يداً على قلبك. لا حاجة لفعل أي شيء.'},
+  {name:'تنفّس/ي',icon:'&#129521;',dur:30,text:'شهيق 4 ثوانٍ، زفير 6. كرر/ي 5 مرات. هذا فقط.'},
+  {name:'انتبه/ي',icon:'&#128065;',dur:30,text:'3 أشياء تراها الآن. قلها/قوليها بصوت.'},
+  {name:'تحرّك/ي',icon:'&#128640;',dur:30,text:'شيء صغير واحد يمكنك فعله الآن. واحد فقط.'}
+];
+
+var cur={state:null,step:0};
+var reframeIdx=0;
+var curDim='emotional';
+var sosTimer=null,sosPhase=0;
+var BREATH_CIRC=408;
+
+function startBreathSession(totalRounds,onDone){
+  var roundsDone=0;
+  var btn=document.getElementById('bstart');
+  if(btn){btn.disabled=true;btn.textContent='يعمل...';}
+  function doRound(){
+    var phases=[
+      {name:'شهيق',dur:4000,expand:true,color:'var(--teal)'},
+      {name:'توقف',dur:2000,expand:null,color:'var(--blue)'},
+      {name:'زفير',dur:6000,expand:false,color:'var(--pink)'}
+    ];
+    var totalPhaseDur=phases.reduce(function(a,p){return a+p.dur;},0);
+    var phaseDone=0,phIdx=0;
+    function runPhase(){
+      if(!document.getElementById('barc')) return;
+      var ph=phases[phIdx];
+      var arcStart=BREATH_CIRC-(BREATH_CIRC*phaseDone/totalPhaseDur);
+      var arcEnd=BREATH_CIRC-(BREATH_CIRC*(phaseDone+ph.dur)/totalPhaseDur);
+      var sizeStart=ph.expand===true?72:ph.expand===false?108:null;
+      var sizeEnd=ph.expand===true?108:ph.expand===false?72:null;
+      var arc=document.getElementById('barc'),core=document.getElementById('bcenter');
+      var ptxt=document.getElementById('bphase'),msgtxt=document.getElementById('bmsg');
+      if(arc) arc.style.stroke=ph.color;
+      if(ptxt) ptxt.textContent=ph.name;
+      if(msgtxt) msgtxt.textContent=ph.name;
+      var t0=null;
+      function frame(ts){
+        if(!document.getElementById('barc')) return;
+        if(!t0) t0=ts;
+        var prog=Math.min((ts-t0)/ph.dur,1);
+        var ease=prog<0.5?2*prog*prog:1-Math.pow(-2*prog+2,2)/2;
+        if(sizeStart!==null&&core){var sz=sizeStart+(sizeEnd-sizeStart)*ease;core.style.width=sz+'px';core.style.height=sz+'px';}
+        if(arc) arc.style.strokeDashoffset=arcStart+(arcEnd-arcStart)*prog;
+        if(prog<1){requestAnimationFrame(frame);}
+        else{
+          phIdx++;phaseDone+=ph.dur;
+          if(phIdx<phases.length){requestAnimationFrame(runPhase);}
+          else{
+            roundsDone++;
+            var cntEl=document.getElementById('brounds');
+            if(cntEl) cntEl.textContent='نَفَس '+roundsDone+' / '+totalRounds;
+            var arcEl=document.getElementById('barc'),coreEl=document.getElementById('bcenter');
+            if(arcEl) arcEl.style.strokeDashoffset=BREATH_CIRC;
+            if(coreEl){coreEl.style.width='72px';coreEl.style.height='72px';}
+            var ptxtEl=document.getElementById('bphase');if(ptxtEl) ptxtEl.textContent='';
+            if(roundsDone<totalRounds){
+              var msgEl=document.getElementById('bmsg');if(msgEl) msgEl.textContent='نَفَس '+(roundsDone+1)+' يبدأ...';
+              setTimeout(function(){doRound();},800);
+            } else {
+              var msgEl2=document.getElementById('bmsg');if(msgEl2) msgEl2.textContent='ممتاز! '+totalRounds+' أنفاس اكتملت';
+              var startBtn=document.getElementById('bstart');
+              if(startBtn){startBtn.innerHTML='التالي &#8592;';startBtn.disabled=false;startBtn.onclick=onDone;}
+            }
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    runPhase();
+  }
+  doRound();
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop=0;
+  if(id==='self') initSelf();
+  if(id==='couple') initCouple();
+  if(id==='arsenal') initArsenal();
+  if(id==='sos') initSOS();
+}
+
+function initSelf(){
+  cur.state=null;cur.step=0;
+  document.getElementById('self-tool').innerHTML='';
+  var g=document.getElementById('state-grid');
+  g.innerHTML=STATES.map(function(s){
+    return '<div class="state-card" onclick="pickState(\''+s.id+'\')" style="border-color:'+s.color+'">'
+      +'<div class="s-icon">'+s.icon+'</div>'
+      +'<div class="s-name">'+s.name+'</div>'
+      +'<div class="s-desc">'+s.desc+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function pickState(id){
+  cur.state=id;cur.step=0;
+  var s=STATES.find(function(x){return x.id===id;});
+  document.querySelectorAll('.state-card').forEach(function(c,i){
+    c.style.background=(i===STATES.findIndex(function(x){return x.id===id;}))?'rgba('+s.colorRgb+',.08)':'';
+  });
+  renderSelfTool();
+  setTimeout(function(){var el=document.getElementById('self-tool');if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+function renderSelfTool(){
+  var s=STATES.find(function(x){return x.id===cur.state;});
+  if(!s) return;
+  var t=s.tools[cur.step];
+  var isLast=cur.step===s.tools.length-1;
+  var prog=s.tools.map(function(_,i){return'<div class="tp-dot'+(i<cur.step?' done':i===cur.step?' cur':'')+'" style="'+(i<=cur.step?'background:'+s.color:'')+'"></div>';}).join('');
+  var body=buildToolBody(t,s);
+  document.getElementById('self-tool').innerHTML=
+    '<div class="tool-step fade">'
+    +'<div class="tool-progress">'+prog+'</div>'
+    +'<div style="font-size:.72rem;font-weight:700;color:'+s.color+';letter-spacing:.1em;margin-bottom:8px">'+s.icon+' '+s.name.toUpperCase()+'</div>'
+    +'<h3 style="margin-bottom:8px">'+t.title+'</h3>'
+    +'<p style="font-size:.93rem;margin-bottom:14px;color:var(--ink2)">'+t.desc+'</p>'
+    +'<div id="tool-body">'+body+'</div>'
+    +'<div style="margin-top:18px">'
+    +(isLast?'<button class="btn btn-teal" onclick="initSelf()">&#10003; العودة لاختيار الوضع</button>':'<button class="btn" style="background:'+s.color+';color:#fff" onclick="nextStep()">التالي &#8592;</button>')
+    +'</div></div>';
+  if(t.type==='breath'){document.getElementById('bstart').onclick=function(){startBreathSession(t.rounds,nextStep);};}
+}
+
+function buildToolBody(t,s){
+  if(t.type==='breath'){
+    return '<div class="breath-scene">'
+      +'<div class="breath-wrap"><svg viewBox="0 0 160 160"><circle class="b-track" cx="80" cy="80" r="65"/><circle class="b-arc" id="barc" cx="80" cy="80" r="65"/></svg>'
+      +'<div class="b-center" id="bcenter"><div class="b-phase" id="bphase"></div></div></div>'
+      +'<div class="b-info"><div class="b-rounds" id="brounds">نَفَس 0 / '+t.rounds+'</div>'
+      +'<div class="b-msg" id="bmsg">اضغط/ي "ابدأ"</div></div>'
+      +'<button class="b-startbtn" id="bstart">ابدأ</button></div>';
+  }
+  if(t.type==='feeling'){
+    return '<div class="feel-grid">'+t.feelings.map(function(f){return'<button class="feel-btn" onclick="toggleFeel(this,\''+f+'\')">'+f+'</button>';}).join('')+'</div>'
+      +'<div id="feel-res" style="display:none;margin-top:10px;padding:12px 14px;border-radius:var(--r);font-size:.93rem"></div>';
+  }
+  if(t.type==='actions'){
+    return '<div style="display:flex;flex-direction:column;gap:0">'+t.items.map(function(a){return'<div class="action-item" onclick="markAction(this)"><div class="a-check"></div><span style="font-size:.97rem">'+a+'</span></div>';}).join('')+'</div>';
+  }
+  if(t.type==='activate'){
+    return '<div style="display:flex;flex-direction:column;gap:8px">'+t.steps.map(function(step,i){return'<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--s2);border-radius:var(--r);border:1px solid var(--s3)"><div style="width:28px;height:28px;border-radius:50%;background:'+s.color+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0">'+(i+1)+'</div><span style="font-size:.97rem">'+step+'</span></div>';}).join('')+'</div>';
+  }
+  if(t.type==='grounding'){
+    return '<div style="display:flex;flex-direction:column;gap:8px">'+t.zones.map(function(z,i){return'<div class="action-item" onclick="markAction(this)"><div class="a-check"></div><div><div style="font-size:.78rem;color:var(--ink3);margin-bottom:2px">الخطوة '+(i+1)+'</div><div style="font-size:.97rem">'+z+'</div></div></div>';}).join('')+'</div>';
+  }
+  if(t.type==='dump'||t.type==='anchor'){return buildWriteArea(t.placeholder,s.color,t.type==='dump');}
+  if(t.type==='task'){return buildWriteArea(t.placeholder,s.color,false);}
+  if(t.type==='scan'){return'<div style="display:flex;flex-wrap:wrap;justify-content:center">'+t.zones.map(function(z){return'<button class="zone-btn" onclick="this.classList.add(\'done\')">'+z+'</button>';}).join('')+'</div>';}
+  if(t.type==='clench'){return'<div style="display:flex;flex-direction:column;gap:8px">'+t.steps.map(function(step){return'<div class="action-item" onclick="markAction(this)"><div class="a-check"></div><span style="font-size:.95rem">'+step+'</span></div>';}).join('')+'</div>';}
+  if(t.type==='reframe'){return renderReframeBox();}
+  if(t.type==='count'){
+    return'<div style="background:var(--blue-l);border:1.5px solid rgba(26,42,106,.2);border-radius:var(--r);padding:14px;font-size:.93rem;line-height:1.75;color:var(--blue);margin-bottom:14px">'+t.instruction+'</div>'
+      +'<div style="text-align:center;padding:10px 0 4px"><div id="count-num" style="font-family:\'Cairo\',sans-serif;font-size:5.5rem;font-weight:900;color:var(--blue);line-height:1;min-height:96px;display:flex;align-items:center;justify-content:center;transition:opacity .3s">—</div>'
+      +'<div id="count-breath" style="font-size:.95rem;font-weight:700;color:var(--ink3);margin-top:6px;min-height:26px;transition:opacity .3s"></div></div>'
+      +'<button class="btn btn-blue" id="count-btn" style="margin-top:10px" onclick="startCount()">&#9654; ابدأ العد</button>';
+  }
+  if(t.type==='accept'){return'<div style="background:var(--blue-l);border:1.5px solid rgba(26,42,106,.2);border-radius:var(--rL);padding:18px;font-size:1rem;line-height:1.9;color:var(--blue);text-align:center">'+t.instruction+'</div>';}
+  return'';
+}
+
+function buildWriteArea(placeholder,accentColor,isDump){
+  return'<textarea class="write-area" id="write-ta" placeholder="'+(placeholder||'اكتب/ي هنا...')+'"></textarea>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    +'<button class="btn-sm btn" style="background:'+accentColor+';color:#fff;width:auto" onclick="saveWrite()">&#8595; حفظ للهاتف</button>'
+    +(isDump?'<button class="btn-sm btn btn-ghost" onclick="clearWrite()">&#128465; امسح كل شيء</button>':'')
+    +'</div>'
+    +'<div style="margin-top:12px;padding:12px;background:var(--gold-l);border-radius:var(--r);border:1px solid var(--gold-m);font-size:.85rem;color:var(--gold)">'
+    +'&#128218; <strong>بديل:</strong> اكتب/ي في دفتر شخصي — ورقة وقلم مقبول تماماً. المهم التحرر من الرأس للخارج.'
+    +'</div>';
+}
+
+function saveWrite(){var ta=document.getElementById('write-ta');if(!ta||!ta.value.trim()){alert('لا شيء لحفظه بعد');return;}var blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);var d=new Date();a.download='تنظيم_'+d.getDate()+'_'+(d.getMonth()+1)+'.txt';a.click();URL.revokeObjectURL(a.href);}
+function clearWrite(){var ta=document.getElementById('write-ta');if(ta&&confirm('مسح ما كُتب؟')) ta.value='';}
+
+function renderReframeBox(){
+  var r=REFRAMES[reframeIdx%REFRAMES.length];
+  return'<div class="reframe-box" id="reframe-box"><div class="reframe-orig">'+r.orig+'</div><div class="reframe-new">'+r.neu+'</div></div>'
+    +'<div class="rnav"><button class="rnav-btn" onclick="prevReframe()">السابق &#8594;</button>'
+    +'<span style="font-size:.82rem;color:var(--ink3)">'+(reframeIdx+1)+' / '+REFRAMES.length+'</span>'
+    +'<button class="rnav-btn" onclick="nextReframe()">التالي &#8592;</button></div>';
+}
+function nextReframe(){reframeIdx=(reframeIdx+1)%REFRAMES.length;var tb=document.getElementById('tool-body');if(tb) tb.innerHTML=renderReframeBox();}
+function prevReframe(){reframeIdx=(reframeIdx-1+REFRAMES.length)%REFRAMES.length;var tb=document.getElementById('tool-body');if(tb) tb.innerHTML=renderReframeBox();}
+
+var countTimer=null;
+function startCount(){
+  if(countTimer) clearTimeout(countTimer);
+  var btn=document.getElementById('count-btn');if(btn){btn.disabled=true;btn.innerHTML='يعدّ...';}
+  countStep(20);
+}
+function countStep(n){
+  var numEl=document.getElementById('count-num'),brEl=document.getElementById('count-breath');
+  if(!numEl) return;
+  numEl.style.opacity='0';brEl.style.opacity='0';
+  countTimer=setTimeout(function(){
+    if(!document.getElementById('count-num')) return;
+    if(n>0){numEl.innerHTML=n;numEl.style.opacity='1';brEl.style.opacity='1';brEl.textContent='شهيق ببطء...';
+      countTimer=setTimeout(function(){var b=document.getElementById('count-breath');if(b) b.textContent='زفير...';
+        countTimer=setTimeout(function(){countStep(n-1);},2500);},1500);
+    } else {numEl.innerHTML='&#10003;';numEl.style.color='var(--teal)';numEl.style.opacity='1';brEl.style.opacity='1';brEl.textContent='ممتاز! اكتمل العد.';brEl.style.color='var(--teal)';
+      var btn=document.getElementById('count-btn');if(btn){btn.innerHTML='&#9654; مرة أخرى';btn.disabled=false;btn.onclick=function(){startCount();};}
+    }
+  },300);
+}
+
+function markAction(el){el.classList.add('done');var ch=el.querySelector('.a-check');if(ch){ch.textContent='✓';ch.style.background='var(--teal)';ch.style.border='none';ch.style.color='#fff';}}
+
+function toggleFeel(btn,f){
+  var sel=btn.classList.toggle('sel');
+  if(sel){btn.style.background='rgba(138,32,80,.1)';btn.style.borderColor='var(--pink)';btn.style.color='var(--pink)';btn.style.fontWeight='700';}
+  else{btn.style.background='';btn.style.borderColor='';btn.style.color='';btn.style.fontWeight='';}
+  var fels=document.querySelectorAll('.feel-btn.sel');
+  var names=Array.from(fels).map(function(b){return b.textContent;});
+  var res=document.getElementById('feel-res');
+  if(res){if(names.length){res.style.display='block';res.style.background='var(--pink-l)';res.style.border='1px solid var(--pink-m)';res.style.borderRadius='var(--r)';res.style.color='var(--pink)';res.innerHTML='<strong>حددت: </strong>'+names.join(', ')+'<br><span style="font-size:.85rem;opacity:.8">مسموح لك/ِ بالشعور بكل هذا معاً.</span>';}else res.style.display='none';}
+}
+
+function nextStep(){var s=STATES.find(function(x){return x.id===cur.state;});if(s&&cur.step<s.tools.length-1){cur.step++;renderSelfTool();}}
+
+function initCouple(){
+  var c=document.getElementById('couple-list');
+  c.innerHTML=SCENARIOS.map(function(sc,i){
+    var sayH=sc.say.map(function(s){return'<div class="script-say">'+s+'</div>';}).join('');
+    var avoH=sc.avoid.map(function(a){return'<div class="script-avoid">&#10007; '+a+'</div>';}).join('');
+    var exH=sc.exercise.steps.map(function(s,j){return'<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--s2)"><div style="width:24px;height:24px;border-radius:50%;background:'+sc.color+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">'+(j+1)+'</div><span style="font-size:.93rem">'+s+'</span></div>';}).join('');
+    var allTxt=sc.say.join('\n');
+    return'<div class="scen-card" id="sc'+i+'">'
+      +'<div class="scen-head" onclick="toggleSC('+i+')">'
+      +'<div class="scen-ico" style="background:'+sc.bg+'">'+sc.icon+'</div>'
+      +'<h3>'+sc.title+'</h3>'
+      +'<div class="scen-arr">&#8249;</div></div>'
+      +'<div class="scen-body"><p style="font-size:.88rem;color:var(--ink3);margin-bottom:12px">'+sc.desc+'</p>'
+      +'<div style="background:var(--s2);border-radius:var(--r);padding:14px;margin-bottom:10px"><div class="sec" style="margin-bottom:8px">&#10003; ماذا تقول</div>'+sayH
+      +'<button class="copy-btn" id="cp'+i+'" onclick="cpBtn('+i+',\''+allTxt.replace(/\'/g,'\\\'')+'\')" style="margin-top:8px">&#128203; نسخ للإرسال</button></div>'
+      +'<div style="background:var(--s2);border-radius:var(--r);padding:14px;margin-bottom:10px"><div class="sec" style="margin-bottom:8px;color:var(--pink)">&#10007; ما تتجنب</div>'+avoH+'</div>'
+      +'<div style="background:var(--teal-l);border:1px solid var(--teal-m);border-radius:var(--r);padding:14px"><div class="sec" style="margin-bottom:10px;color:var(--teal)">'+sc.exercise.title+'</div>'+exH+'</div></div></div>';
+  }).join('');
+}
+function toggleSC(i){var c=document.getElementById('sc'+i);var o=c.classList.toggle('open');c.querySelector('.scen-arr').style.transform=o?'rotate(-90deg)':'';}
+function cpBtn(i,txt){var b=document.getElementById('cp'+i);if(navigator.clipboard) navigator.clipboard.writeText(txt);b.classList.add('ok');b.textContent='✓ تم النسخ!';setTimeout(function(){b.classList.remove('ok');b.innerHTML='&#128203; نسخ للإرسال';},2000);}
+
+function initArsenal(){
+  var tabs=document.getElementById('dim-tabs');
+  tabs.innerHTML=DIMS.map(function(d){return'<button class="dtab'+(d.id===curDim?' active':'')+'" onclick="switchDim(\''+d.id+'\')" '+(d.id===curDim?'style="background:'+d.color+';color:#fff;border-color:'+d.color+'"':'')+'>'+d.label+'</button>';}).join('');
+  renderArsenal();
+}
+function switchDim(id){curDim=id;document.querySelectorAll('.dtab').forEach(function(t,i){var d=DIMS[i];t.classList.toggle('active',d.id===id);t.style.background=d.id===id?d.color:'';t.style.color=d.id===id?'#fff':'';t.style.borderColor=d.id===id?d.color:'';});renderArsenal();}
+function renderArsenal(){
+  var dim=DIMS.find(function(d){return d.id===curDim;});
+  document.getElementById('arsenal-content').innerHTML='<div class="fade">'+dim.tools.map(function(t,i){
+    var tipsH=t.tips.map(function(tip){return'<div class="tip-row"><div class="tip-dot" style="background:'+dim.color+'"></div><span>'+tip+'</span></div>';}).join('');
+    return'<div class="tool-tile" id="tt'+curDim+i+'">'
+      +'<div class="tt-head" onclick="toggleTT(\''+curDim+'\','+i+')">'
+      +'<div class="tt-ico" style="background:'+dim.bg+'">'+t.icon+'</div>'
+      +'<div class="tt-info"><h3>'+t.name+'</h3><p>'+t.sub+'</p></div>'
+      +'<div class="tt-arr">&#8249;</div></div>'
+      +'<div class="tt-body"><p style="font-size:.95rem;margin-bottom:12px;line-height:1.7">'+t.desc+'</p>'+tipsH+'</div></div>';
+  }).join('')+'</div>';
+}
+function toggleTT(dim,i){var el=document.getElementById('tt'+dim+i);var o=!el.classList.contains('open');document.querySelectorAll('.tool-tile').forEach(function(t){t.classList.remove('open');t.querySelector('.tt-arr').style.transform='';});if(o){el.classList.add('open');el.querySelector('.tt-arr').style.transform='rotate(-90deg)';}}
+
+function initSOS(){sosPhase=0;if(sosTimer) clearInterval(sosTimer);renderSOS();}
+function stopSOS(){if(sosTimer) clearInterval(sosTimer);sosTimer=null;}
+function renderSOS(){
+  var ph=SOS_PHASES[sosPhase];
+  var colors=['var(--teal)','var(--blue)','var(--pink)','var(--gold)'];
+  var colorLs=['var(--teal-l)','var(--blue-l)','var(--pink-l)','var(--gold-l)'];
+  var colorMs2=['var(--teal-m)','var(--blue-m)','var(--pink-m)','var(--gold-m)'];
+  var btnClasses=['btn-teal','btn-blue','btn-pink','btn-gold'];
+  var c=colors[sosPhase],cl=colorLs[sosPhase],cm=colorMs2[sosPhase],bc=btnClasses[sosPhase];
+  var prog=SOS_PHASES.map(function(_,i){return'<div class="tp-dot'+(i<sosPhase?' done':i===sosPhase?' cur':'')+'" style="'+(i<sosPhase?'background:'+colors[i]:i===sosPhase?'background:'+c:'')+'"></div>';}).join('');
+  document.getElementById('sos-body').innerHTML=
+    '<div class="tool-step" style="border-right:4px solid '+c+'">'
+    +'<div class="tool-progress">'+prog+'</div>'
+    +'<div style="text-align:center;font-size:2.4rem;margin-bottom:14px">'+ph.icon+'</div>'
+    +'<div class="sos-ring"><svg viewBox="0 0 160 160"><circle class="sos-track" cx="80" cy="80" r="70"/>'
+    +'<circle class="sos-arc" id="sos-arc" cx="80" cy="80" r="70" transform="rotate(-90 80 80)" style="stroke:'+c+'"/></svg>'
+    +'<div class="sos-center"><div class="sos-time" id="sos-time" style="color:'+c+'">0:30</div><div class="sos-phase">'+ph.name+'</div></div></div>'
+    +'<div style="background:'+cl+';border:1px solid '+cm+';border-radius:var(--r);padding:14px;margin-top:16px;text-align:center">'
+    +'<p style="font-size:.97rem;line-height:1.7;color:'+c+'">'+ph.text+'</p></div>'
+    +'<div style="margin-top:18px"><button class="btn '+bc+'" id="sos-btn" onclick="runSOSPhase()">&#9654; ابدأ</button></div>'
+    +(sosPhase>0?'<div style="margin-top:10px"><button class="btn btn-ghost" onclick="initSOS()">&#8635; من البداية</button></div>':'')
+    +'</div>';
+}
+function runSOSPhase(){
+  var btn=document.getElementById('sos-btn');if(btn) btn.disabled=true;
+  var rem=30,CSOS=440;
+  if(sosTimer) clearInterval(sosTimer);
+  sosTimer=setInterval(function(){
+    rem--;
+    var te=document.getElementById('sos-time'),ae=document.getElementById('sos-arc');
+    if(te) te.textContent='0:'+(rem<10?'0':'')+rem;
+    if(ae) ae.style.strokeDashoffset=CSOS*(rem/30);
+    if(rem<=0){
+      clearInterval(sosTimer);sosPhase++;
+      if(sosPhase>=SOS_PHASES.length){
+        document.getElementById('sos-body').innerHTML='<div style="text-align:center;padding:30px 0">'
+          +'<div style="font-size:3rem;margin-bottom:12px">&#127775;</div>'
+          +'<h2 style="margin-bottom:8px">دقيقتان اكتملتا</h2>'
+          +'<p style="margin-bottom:20px">جسدك تلقّى إشارة العودة.</p>'
+          +'<div class="row" style="justify-content:center">'
+          +'<button class="btn btn-ghost btn-sm" onclick="initSOS()">&#8635; كرّر البروتوكول</button>'
+          +'<button class="btn btn-teal btn-sm" onclick="go(\'home\')">الرئيسية &#8594;</button>'
+          +'</div></div>';
+      } else {renderSOS();}
+    }
+  },1000);
+}
+</script>
+</body>
+</html>
